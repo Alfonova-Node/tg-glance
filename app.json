@@ -1,0 +1,22 @@
+{
+  "package_id": "cc.alfonodes.tgglance",
+  "edition": "202601",
+  "name": "TG Glance",
+  "description": "Your Telegram, at a glance. See new messages from the chats you pick on your Even G2, and reply with an AI-drafted answer you approve with one tap — or your own voice.",
+  "version": "0.1.0",
+  "min_app_version": "2.0.0",
+  "min_sdk_version": "0.0.10",
+  "entrypoint": "index.html",
+  "permissions": [
+    { "name": "g2-microphone", "desc": "Capture audio from the glasses mic to dictate a reply." },
+    {
+      "name": "network",
+      "desc": "Talk to the TG Glance backend that bridges Telegram.",
+      "whitelist": [
+        "http://localhost:8798",
+        "http://43.156.8.94:8798"
+      ]
+    }
+  ],
+  "supported_languages": ["en"]
+}
