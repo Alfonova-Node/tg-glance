@@ -22,7 +22,6 @@ BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "").strip()
 XROUTER = os.environ.get("XROUTER_URL", "http://127.0.0.1:20130")
 XROUTER_KEY = open("/root/.secrets/xrouter_key").read().strip() if os.path.exists("/root/.secrets/xrouter_key") else ""
 XROUTER_MODEL = os.environ.get("XROUTER_MODEL", "fp/deepseek-v4.1-flash")
-STATE_FILE = "/root/tg-glance/backend/state.json"
 
 LOCK = threading.Lock()
 CHATS = {}          # id -> {id,title,unread,messages:[{from,text,ts}]}
@@ -103,6 +102,15 @@ def mock_traffic():
 
 # ─────────────────────────── AI drafts ───────────────────────────
 DRAFT_STYLES = ["short and casual", "friendly with one emoji", "brief and professional"]
+
+# Offline fallback drafts (used when no LLM backend is reachable) — one per style,
+# so the tap-to-cycle mechanic still demonstrates all three tones without any
+# external service.
+FALLBACK_DRAFTS = [
+    "Sure, on it!",
+    "Sounds good — I'll take care of it today! 👍",
+    "Understood. I will follow up shortly.",
+]
 
 def llm_draft(chat_title, last_msgs, variant):
     style = DRAFT_STYLES[variant % len(DRAFT_STYLES)]
@@ -220,8 +228,8 @@ class Handler(BaseHTTPRequestHandler):
                 title = c["title"] if c else "chat"
             try:
                 draft = llm_draft(title, msgs, idx)
-            except Exception as e:
-                draft = "Sounds good!"
+            except Exception:
+                draft = FALLBACK_DRAFTS[idx % len(FALLBACK_DRAFTS)]
             self._json({"draft": draft, "variant": idx % len(DRAFT_STYLES)})
         elif self.path == "/api/send":
             cid, text = body.get("chat_id"), (body.get("text") or "").strip()
